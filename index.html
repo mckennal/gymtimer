@@ -39,18 +39,20 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
     line-height: 1;
-    font-size: min(20vw, 44vh);
-    letter-spacing: 0.02em;
-    gap: 0.03em;
+    font-size: min(24vw, 80vh);
+    letter-spacing: 0.01em;
+    gap: 0.02em;
   }
   .seg { display: flex; flex-direction: column; align-items: center; }
   .seg .num { display: block; min-width: 2ch; text-align: center; }
+  #h { min-width: 1ch; }
   .sep {
     height: 1em; width: 0.22em; padding: 0.14em 0.03em 0;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 0.22em;
   }
   .sep i { display: block; width: 0.14em; height: 0.14em; border-radius: 50%; background: var(--fg); }
+
 
   #fs {
     position: fixed; z-index: 5;
@@ -100,7 +102,7 @@
 
 <div id="timer" role="button" aria-label="Workout timer. Tap to reset.">
   <div class="clock" aria-live="off">
-    <div class="seg"><span class="num" id="h">00</span></div>
+    <div class="seg"><span class="num" id="h">0</span></div>
     <span class="sep" aria-hidden="true"><i></i><i></i></span>
     <div class="seg"><span class="num" id="m">00</span></div>
     <span class="sep" aria-hidden="true"><i></i><i></i></span>
@@ -139,7 +141,7 @@
     var h = Math.floor(total / 3600);
     var m = Math.floor((total % 3600) / 60);
     var s = total % 60;
-    hEl.textContent = pad(h);
+    hEl.textContent = '' + h;
     mEl.textContent = pad(m);
     sEl.textContent = pad(s);
   }
