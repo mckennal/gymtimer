@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141416">
+<title>Gym Timer</title>
+<style>
+  :root {
+    --bg: #141416;
+    --fg: #ffffff;
+    --dim: #6b6b73;
+    --panel: #232327;
+    --accent: #e5484d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; height: 100%;
+    background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    touch-action: manipulation;
+  }
+  #timer {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .clock {
+    display: flex; align-items: flex-start; justify-content: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    line-height: 1;
+    font-size: min(20vw, 44vh);
+    letter-spacing: 0.02em;
+    gap: 0.03em;
+  }
+  .seg { display: flex; flex-direction: column; align-items: center; }
+  .seg .num { display: block; min-width: 2ch; text-align: center; }
+  .seg .lbl {
+    font-size: min(3.6vw, 7vh);
+    font-weight: 600; letter-spacing: 0.2em;
+    color: var(--dim); margin-top: 0.8vh;
+    padding-left: 0.2em;
+  }
+  .sep {
+    height: 1em; width: 0.22em; padding: 0.14em 0.03em 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.22em;
+  }
+  .sep i { display: block; width: 0.14em; height: 0.14em; border-radius: 50%; background: var(--fg); }
+
+  #hint {
+    position: fixed; left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom));
+    text-align: center; font-size: 13px; color: var(--dim); pointer-events: none;
+    letter-spacing: 0.04em;
+  }
+
+  #modal {
+    position: fixed; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.65);
+    z-index: 10;
+  }
+  #modal.open { display: flex; }
+  .card {
+    background: var(--panel); border-radius: 20px;
+    padding: 28px 24px 20px; width: min(86vw, 380px); text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 22px; }
+  .card p { margin: 0 0 22px; color: #b5b5bd; font-size: 16px; }
+  .btns { display: flex; gap: 12px; }
+  .btns button {
+    flex: 1; padding: 16px 0; font-size: 18px; font-weight: 700;
+    border: 0; border-radius: 14px; color: #fff; cursor: pointer;
+  }
+  #cancel { background: #3a3a40; }
+  #confirm { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="timer" role="button" aria-label="Workout timer. Tap to reset.">
+  <div class="clock" aria-live="off">
+    <div class="seg"><span class="num" id="h">00</span><span class="lbl">HRS</span></div>
+    <span class="sep" aria-hidden="true"><i></i><i></i></span>
+    <div class="seg"><span class="num" id="m">00</span><span class="lbl">MIN</span></div>
+    <span class="sep" aria-hidden="true"><i></i><i></i></span>
+    <div class="seg"><span class="num" id="s">00</span><span class="lbl">SEC</span></div>
+  </div>
+</div>
+<div id="hint">tap timer to reset</div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="card">
+    <h2 id="mtitle">Reset timer?</h2>
+    <p>This will set it back to 00:00:00.</p>
+    <div class="btns">
+      <button id="cancel">Cancel</button>
+      <button id="confirm">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var start = Date.now();
+  var hEl = document.getElementById('h');
+  var mEl = document.getElementById('m');
+  var sEl = document.getElementById('s');
+  var modal = document.getElementById('modal');
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function render() {
+    var total = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    var h = Math.floor(total / 3600);
+    var m = Math.floor((total % 3600) / 60);
+    var s = total % 60;
+    hEl.textContent = pad(h);
+    mEl.textContent = pad(m);
+    sEl.textContent = pad(s);
+  }
+
+  // Timestamp-based, so it stays accurate even if the browser throttles timers.
+  render();
+  setInterval(render, 250);
+  document.addEventListener('visibilitychange', render);
+
+  // Reset flow
+  document.getElementById('timer').addEventListener('click', function () {
+    modal.classList.add('open');
+  });
+  document.getElementById('cancel').addEventListener('click', function () {
+    modal.classList.remove('open');
+  });
+  document.getElementById('confirm').addEventListener('click', function () {
+    start = Date.now();
+    render();
+    modal.classList.remove('open');
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  // Keep the screen awake
+  var lock = null;
+  function requestLock() {
+    if (!('wakeLock' in navigator)) return;
+    if (lock && !lock.released) return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      lock = l;
+      l.addEventListener('release', function () { lock = null; });
+    }).catch(function () {});
+  }
+  requestLock();
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') requestLock();
+  });
+  // Some browsers only grant the lock after a user gesture
+  ['touchstart', 'click'].forEach(function (ev) {
+    document.addEventListener(ev, requestLock, { passive: true });
+  });
+})();
+</script>
+</body>
+</html>
